@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>練字速打- 中英打字練習（選文章/隨機/自訂）</title>
+  <meta name="description" content="中英打字練習平台：選文章、隨機、單詞、自訂。即時字/分鐘、準確度、錯誤數與最近成績紀錄。免註冊、手機桌機皆可用。">
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e0e0e0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px;
+    }
+    .brand {
+      font-weight: 700;
+      color: #1976d2;
+      font-size: 20px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1px;
+      align-items: center;
+    }
+    .nav-links a {
+      color: #333;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .nav-links a.active, .nav-links a:hover {
+      background: #e3f2fd;
+    }
+    .hamburger {
+      display: none;
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    @media (max-width: 700px) {
+      .nav-links {
+        position: absolute;
+        top: 52px;
+        right: 8px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 8px;
+        display: none;
+        flex-direction: column;
+        min-width: 180px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      }
+      .nav-links.show {
+        display: flex;
+      }
+      .hamburger {
+        display: block;
+      }
+    }
+    main > section {
+      display: none;
+    }
+    main > section.show {
+      display: block;
+    }
+    .sr-skip {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+    }
+    .sr-skip:focus {
+      position: static;
+      margin: 8px;
+      background: #ffecb3;
+      padding: 6px 10px;
+      border-radius: 6px;
+      outline: 2px solid #ffa000;
+    }
+    /* 關於我們與聯絡我們 */
+    .prose {
+      text-align: left;
+      line-height: 1.7;
+      color: #333;
+    }
+    .prose h2, .prose h3 {
+      color: #1a237e;
+    }
+    .muted {
+      color: #666;
+      font-size: 14px;
+    }
+    .list-dot {
+      margin: 8px 0 16px 22px;
+    }
+    .list-dot li {
+      list-style: disc;
+      margin: 6px 0;
+    }
+
+    .inline-note {
+      font-size: 13px;
+      color: #777;
+    }
+    .footer-links {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .footer-links a {
+      color: #1976d2;
+      text-decoration: none;
+    }
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <a class="sr-skip" href="#main-content">跳到主要內容</a>
+
+  <header>
+    <nav class="nav" aria-label="主導覽">
+      <div class="brand">練字速打</div>
+      <button class="buttonA hamburger" aria-label="開啟選單" id="navToggle">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#" data-target="page-practice" class="active">打字練習</a>
+        <a href="#" data-target="page-intro">網站介紹</a>
+        <a href="#" data-target="page-contact">關於我們</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section id="page-practice" class="show">
+      <div id="container" role="region" aria-label="打字練習區塊">
+        <h1>練字速打</h1>
+        <p>歡迎使用我們的打字練習平台！這裡提供中英文打字練習，幫助您提升打字速度和準確度。選擇您要練習的的語言（中文或英文）和模式（選擇文章、隨機文章、隨機單詞或自訂文章），即可開始練習。完成後，可查看您的練習時間、字/分鐘、準確度和錯誤數，並記錄您的進步！</p>
+        <p>選擇模式並開始練習！</p>
+        
+        <select id="language" onchange="updateArticleSelect(this.value)" aria-label="選擇語言">
+            <option value="chinese">中文</option>
+            <option value="english">英文</option>
+        </select>
+        
+        <select id="mode" onchange="updateMode(this.value)" aria-label="選擇練習模式">
+            <option value="select_article">選擇文章</option>
+            <option value="random_article">隨機文章</option>
+            <option value="random_words">隨機單詞</option>
+            <option value="custom_article">自訂文章</option>
+        </select>
+        
+        <div id="article-select-container">
+            <select id="article-select" onchange="previewArticle()" aria-label="選擇文章"></select>
+        </div>
+        
+        <div id="custom-text-container">
+            <textarea id="custom-text-input" placeholder="請在此貼上您的文章，然後點擊確認文章..." aria-label="輸入自訂文章"></textarea>
+            <button id="confirm-custom-btn" onclick="confirmCustomText()" aria-label="確認自訂文章">確認文章</button>
+        </div>
+        
+        <button onclick="startPractice()" aria-label="開始打字練習">開始練習</button>
+        <button onclick="resetPractice()" aria-label="重置練習">重置</button>
+        <button id="finish-btn" onclick="endPractice()" style="display: none;" aria-label="完成練習">完成結束</button>
+        
+        <div id="timer">時間：00:00</div>
+        
+        <div id="article-title"></div>
+        
+        <div id="text-to-type"></div>
+        
+        <textarea id="input-field" placeholder="點擊開始練習，然後在這裡打字..." oninput="checkInput()" disabled aria-label="輸入打字內容"></textarea>
+        
+        <div id="stats">
+            <p>字/分鐘: <span id="cpm">0</span></p>
+            <p>準確度: <span id="accuracy">100%</span></p>
+            <p>錯誤數: <span id="errors">0</span></p>
+        </div>
+        
+        <div id="history">
+            <h3>最近成績</h3>
+            <ul id="history-list"></ul>
+            <button id="clear-history" style="display: none;">清除最近成績</button>
+        </div>
+        
+        <footer id="footer">
+            <p>本網站使用的文章和單詞庫來自公共領域，文章摘自維基文庫（Wikisource）。所有內容均無版權限制，供自由使用。</p>
+        </footer>
+    </div>
+
+    <div id="result-modal" class="modal">
+        <div class="modal-content">
+            <h2>練習結果</h2>
+            <p>練習時間: <span id="modal-time"></span></p>
+            <p>字/分鐘: <span id="modal-cpm"></span></p>
+            <p>準確度: <span id="modal-accuracy"></span></p>
+            <p>錯誤數: <span id="modal-errors"></span></p>
+        <div style="margin-top:12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button id="share-facebook-btn" class="facebook-btn" aria-label="分享到 Facebook">分享到 Facebook</button>
+          <button id="share-threads-btn" class="threads-btn" aria-label="分享到 Threads">分享到 Threads</button>
+          <button id="share-copy-btn" class="copy-btn" aria-label="複製成績">複製成績</button>
+        </div>
+
+        <div id="share-live" aria-live="polite" style="position:absolute;left:-9999px;"></div>
+            <button onclick="closeModal()" aria-label="關閉結果視窗">關閉</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    </section>
+
+    <section id="page-intro">
+      <div id="container" class="prose">
+        <h2>網站介紹</h2>
+        <p>練字速打Type Practice Online是一個「實用、簡潔、免費」的平台，提供中英文打字練習讓使用者提升打字速度與準確度。本平台提供四種練習模式：選擇文章、隨機文章、隨機單詞與自訂文章，滿足不同練習需求。網站設計簡潔易用，輸入時會即時標示正誤並顯示字/分鐘、準確度與錯誤數，會自動儲存最近成績；同時支援手機與桌機皆能流暢使用。無需註冊就能開始練習，並能一鍵複製成績或分享到 Facebook / Threads 與朋友比拚成績。</p>
+
+        <h3>功能特色</h3>
+        <ul class="list-dot">
+          <li>多語支持：中文 / 英文打字練習。</li>
+          <li>多種模式：選擇文章、隨機文章、隨機單詞、自訂文章。</li>
+          <li>即時統計：字/分鐘（CPM）、準確度、錯誤數、計時。</li>
+          <li>歷史紀錄：儲存最近 5 筆練習結果。</li>
+          <li>即時顏色回饋：輸入文字會即時標記，正確為綠、錯誤為紅，方便用戶辨識與修正。</li>
+        </ul>
+
+        <h3>模式選擇</h3>
+        <ul class="list-dot">
+          <li>選擇文章：用戶可從文章列表挑選文章進行練習，適合針對同一篇反覆練習。</li>
+          <li>隨機文章：在文章庫中隨機挑選一篇文章進行練習。</li>
+          <li>隨機單詞：在單詞庫中隨機挑選二十個單詞作為練習。</li>
+          <li>自訂文章：貼上您要練習的文章，點擊「確認文章」開始練習。</li>
+        </ul>
+
+        <h3>使用說明</h3>
+        <ul class="list-dot">
+          <li>先選擇語言再選擇模式(若為自訂文章，請貼上內容並按「確認文章」)。</li>
+          <li>按「開始練習」後，即可在輸入框開始打字。</li>
+          <li>在輸入完所有文字後，系統會自動顯示結果；或可按「完成結束」查看結果。</li>
+          <li>結果會加入「最近成績」，如欲刪除紀錄，可按「清除最近成績」一鍵清除。</li>
+        </ul>
+
+        <h3>文章與單詞來源</h3>
+        <p>網站內文（文章/詩詞/經文/單詞）均來自公共領域，文章摘自維基文庫（Wikisource）。確保內容免費且合法使用。</p>
+
+      </div>
+    </section>
+
+    <section id="page-contact">
+      <div id="container" class="prose">
+        <h2>關於我們</h2>
+        <p>Hello！我是阿Kit，一個還在學爬的新手碼農！練字速打Type Practice Online 是我的第一個網站作品，也是我的心血之作，專為想練打字的你而設。從新手到鍵盤達人，無論你是從注音、速成、倉頡還是拼音起步，想提升打字速度都可以試試我的網站。期待未來能創作更多實用且有趣的網站與大家分享。</p>
+
+        <h3>創作背景</h3>
+        <p>本人在學習打字時，從網上尋找可以用於練習打字的網站，發現市面上少有同時支援中文與英文、操作直觀且不需付費的練習網站。於是決定動手開發一個符合自己需求的工具，並將其分享給有相同需求的使用者。</p>
+
+        <h3>追蹤我們</h3>
+        <p>感謝您們的使用！如有任何問題、建議，歡迎透過以下方式與我們聯絡：</p>
+        
+        <ul>
+          <li>Facebook 專頁：<a href="https://facebook.com/TypePracticeOnline" target="_blank" rel="noopener">練字速打Type Practice Online</a></li>
+          
+        </ul>
+
+        <h3>未來展望</h3>
+        <p>文章庫、單詞庫會持續擴充，新模式&新功能也在籌備中——敬請期待。</p>
+      </div>
+    </section>
+  </main>
+
+<footer id="inner-footer">
+  <div>© 練字速打Type Practice Online</div>
+  <div class="footer-links">
+    <a href="#" data-target="page-practice" id="link-practice">打字練習</a>
+    <a href="#" data-target="page-intro" id="link-intro">網站介紹</a>
+    <a href="#" data-target="page-contact" id="link-contact">關於我們</a>
+    <a href="#" id="to-top">回到頂部</a>
+  </div>
+</footer>
+
+  <script src="script.js"></script>
+  <script>
+    const navLinks = document.getElementById('navLinks');
+    const navToggle = document.getElementById('navToggle');
+    const links = navLinks.querySelectorAll('a[data-target]');
+    const sections = document.querySelectorAll('main > section');
+    function showSection(id) {
+      sections.forEach(s => s.classList.remove('show'));
+      document.getElementById(id).classList.add('show');
+      links.forEach(a => a.classList.toggle('active', a.dataset.target === id));
+      navLinks.classList.remove('show');
+      document.getElementById(id).setAttribute('tabindex','-1');
+      document.getElementById(id).focus({preventScroll:true});
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    links.forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        showSection(a.dataset.target);
+      });
+    });
+    document.querySelectorAll('footer a[data-target]').forEach(a=>{
+      a.addEventListener('click',(e)=>{
+        e.preventDefault();
+        showSection(a.dataset.target);
+      });
+    });
+    document.getElementById('to-top').addEventListener('click', (e)=>{
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    navToggle.addEventListener('click', ()=>{
+      navLinks.classList.toggle('show');
+    });
+    
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){
+        const modal = document.getElementById('result-modal');
+        if(modal && modal.style.display === 'flex'){
+          document.getElementById('result-modal').style.display = 'none';
+        }
+      }
+    });
+
+  </script>
+</body>
+</html>
